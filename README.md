@@ -58,7 +58,16 @@ Chi tiết ở chế độ mặc định:
 
 ## 🚀 Cài đặt
 
-### Windows
+### Tải bản build sẵn
+
+Mỗi lần có code mới, GitHub Actions tự build file chạy cho **Windows, macOS và Linux**:
+
+- **Bản phát hành:** tab [Releases](https://github.com/thqttunvt/razip/releases) (có khi repo được gắn tag `v*`)
+- **Bản mới nhất:** tab [Actions](https://github.com/thqttunvt/razip/actions) → lần chạy mới nhất → mục **Artifacts** (cần đăng nhập GitHub)
+
+Sau khi tải về, cài thêm ffmpeg (và tuỳ chọn libjxl, qpdf, croc) như hướng dẫn bên dưới để razip nén được ảnh, video và âm thanh.
+
+### Build từ mã nguồn trên Windows
 
 ```powershell
 # 1. Rust + bộ build C++ (Rust cần bộ này trên Windows)
@@ -77,7 +86,7 @@ cd razip
 cargo build --release          # -> target\release\razip.exe
 ```
 
-### macOS / Linux
+### Build từ mã nguồn trên macOS / Linux
 
 ```bash
 # Rust: https://rustup.rs
