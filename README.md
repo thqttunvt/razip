@@ -1,12 +1,12 @@
-# gonnhe — gọn nhẹ
+# razip
 
-Bỏ file vào thư mục `input/`, công cụ **tự phân loại** (ảnh, video, code, tài liệu…), **nén mỗi loại theo cách nhẹ nhất**, gom thành **một file `.gonnhe`**, rồi có thể **gửi đi luôn** bằng [croc](https://github.com/schollz/croc).
+Bỏ file vào thư mục `input/`, công cụ **tự phân loại** (ảnh, video, code, tài liệu…), **nén mỗi loại theo cách nhẹ nhất**, gom thành **một file `.razip`**, rồi có thể **gửi đi luôn** bằng [croc](https://github.com/schollz/croc).
 
 Viết bằng Rust: quét file và nén nhiều luồng cùng lúc, build ra một file chạy duy nhất.
 
 ## Vì sao nhẹ hơn ZIP/RAR?
 
-ZIP/RAR nén mọi file theo cùng một cách. Với ảnh và video (vốn đã được nén) thì gần như không giảm được gì. gonnhe chọn cách riêng cho từng loại:
+ZIP/RAR nén mọi file theo cùng một cách. Với ảnh và video (vốn đã được nén) thì gần như không giảm được gì. razip chọn cách riêng cho từng loại:
 
 | Loại | Chế độ mặc định (nhẹ nhất) | Chế độ `--lossless` (giữ nguyên 100%) |
 |---|---|---|
@@ -25,7 +25,7 @@ File nào chuyển xong mà **không nhẹ hơn** thì tự giữ bản gốc.
 
 1. **Cài Rust:** tải `rustup-init.exe` tại https://rustup.rs rồi chạy. Khi nó hỏi cài *Visual Studio C++ Build Tools*, chọn **có** (Rust cần bộ này để build trên Windows). Cài xong thì **khởi động lại máy** hoặc mở lại VS Code.
 2. **Cài ffmpeg:** mở PowerShell, gõ `winget install Gyan.FFmpeg`.
-3. **Mở VS Code:** File → Open Folder → chọn thư mục `gonnhe`. Khi VS Code gợi ý cài extension (rust-analyzer…), bấm **Install**.
+3. **Mở VS Code:** File → Open Folder → chọn thư mục `razip`. Khi VS Code gợi ý cài extension (rust-analyzer…), bấm **Install**.
 4. **Chạy:** `Ctrl+Shift+P` → gõ `Run Task` → chọn lần lượt:
    - `1. Build (release)`: lần đầu mất vài phút để tải thư viện
    - `2. Kiểm tra công cụ`: xem đã nhận ffmpeg chưa
@@ -37,7 +37,7 @@ File nào chuyển xong mà **không nhẹ hơn** thì tự giữ bản gốc.
 
 Chạy test tự động: `cargo test --release`
 
-**Chưa cài Rust mà vẫn muốn có file chạy?** Đẩy repo lên GitHub. GitHub Actions (`.github/workflows/build.yml`) sẽ tự build ra `gonnhe-windows-x64.exe`, bản macOS và bản Linux, nằm ở tab **Actions** → **Artifacts**.
+**Chưa cài Rust mà vẫn muốn có file chạy?** Đẩy repo lên GitHub. GitHub Actions (`.github/workflows/build.yml`) sẽ tự build ra `razip-windows-x64.exe`, bản macOS và bản Linux, nằm ở tab **Actions** → **Artifacts**.
 
 ## Cài đặt (chi tiết)
 
@@ -50,29 +50,29 @@ Chạy test tự động: `cargo test --release`
 4. Build:
    ```bash
    cargo build --release
-   # file chạy: target/release/gonnhe  (Windows: target\release\gonnhe.exe)
+   # file chạy: target/release/razip  (Windows: target\release\razip.exe)
    ```
-5. Xem máy có những công cụ nào: `gonnhe tools`
+5. Xem máy có những công cụ nào: `razip tools`
 
 ## Dùng
 
 ```bash
 # Bỏ file/thư mục vào input/, rồi:
-gonnhe pack                 # nén -> output/input-<ngày-giờ>.gonnhe
-gonnhe pack --lossless      # giữ nguyên chất lượng ảnh/video
-gonnhe pack --send          # nén xong gửi luôn qua croc
+razip pack                 # nén -> output/input-<ngày-giờ>.razip
+razip pack --lossless      # giữ nguyên chất lượng ảnh/video
+razip pack --send          # nén xong gửi luôn qua croc
 
-gonnhe watch                # tự động: cứ bỏ file vào input/ là tự nén
-gonnhe watch --send         # tự nén + tự gửi
+razip watch                # tự động: cứ bỏ file vào input/ là tự nén
+razip watch --send         # tự nén + tự gửi
 
-gonnhe info  output/xxx.gonnhe          # xem trong gói có gì
-gonnhe unpack output/xxx.gonnhe -t ra/  # giải nén
-gonnhe send  output/xxx.gonnhe          # gửi; người nhận gõ: croc <mã>
+razip info  output/xxx.razip          # xem trong gói có gì
+razip unpack output/xxx.razip -t ra/  # giải nén
+razip send  output/xxx.razip          # gửi; người nhận gõ: croc <mã>
 ```
 
-Thư mục khác: `gonnhe pack -i D:\du_an -o D:\goi`
+Thư mục khác: `razip pack -i D:\du_an -o D:\goi`
 
-Người nhận cũng cần `gonnhe` để giải nén. Họ chỉ cần `djxl` nếu gói được nén ở chế độ `--lossless` và có ảnh JPG.
+Người nhận cũng cần `razip` để giải nén. Họ chỉ cần `djxl` nếu gói được nén ở chế độ `--lossless` và có ảnh JPG.
 
 ## Kết quả thử
 
@@ -85,7 +85,7 @@ Thư mục thử có 43 file: 1 video 20 giây 720p, ảnh, code, csv, docx, pdf
 
 Lưu ý: video thử là video tổng hợp, bitrate rất cao nên giảm cực mạnh. **Video quay điện thoại thực tế thường chỉ giảm 30–70%.** Nếu video đã được nén sẵn kỹ, ở chế độ `--lossless` nó gần như không nhỏ đi. Không công cụ nào nén thêm được loại dữ liệu này mà vẫn giữ nguyên chất lượng.
 
-## Cấu trúc file `.gonnhe`
+## Cấu trúc file `.razip`
 
 Một file tar (không nén) gồm:
 - `manifest.json`: danh sách file, cách nén, mã SHA-256 của bản gốc

@@ -1,6 +1,6 @@
-//! Đóng gói / giải nén file .gonnhe
+//! Đóng gói / giải nén file .razip
 //!
-//! Cấu trúc file .gonnhe (là một file tar không nén):
+//! Cấu trúc file .razip (là một file tar không nén):
 //!   manifest.json    — danh sách file, cách nén, mã SHA-256 gốc
 //!   solid.tar.zst    — code, chữ, tài liệu... nén chung bằng zstd (mạnh nhất)
 //!   raw/000123       — ảnh, video, file đã nén sẵn (nén thêm vô ích nên để nguyên)
@@ -80,7 +80,7 @@ pub fn pack(input: &Path, out_dir: &Path, o: &PackOpts, tools: &Tools) -> Result
     }
     fs::create_dir_all(out_dir)?;
     let work = tempfile::Builder::new()
-        .prefix(".gonnhe-tmp-")
+        .prefix(".razip-tmp-")
         .tempdir_in(out_dir)?;
     let ctx = Ctx {
         tools,
@@ -170,14 +170,14 @@ pub fn pack(input: &Path, out_dir: &Path, o: &PackOpts, tools: &Tools) -> Result
         tb.into_inner()?.finish()?;
     }
 
-    // --- File .gonnhe cuối cùng
+    // --- File .razip cuối cùng
     let base = input
         .canonicalize()
         .ok()
         .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_else(|| "goi".into());
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
-    let out_path = out_dir.join(format!("{base}-{stamp}.gonnhe"));
+    let out_path = out_dir.join(format!("{base}-{stamp}.razip"));
 
     let manifest = Manifest {
         format: 1,
@@ -187,7 +187,7 @@ pub fn pack(input: &Path, out_dir: &Path, o: &PackOpts, tools: &Tools) -> Result
     };
     let mjson = serde_json::to_vec(&manifest)?;
 
-    let partial = out_path.with_extension("gonnhe.part");
+    let partial = out_path.with_extension("razip.part");
     {
         let mut tb = tar::Builder::new(BufWriter::new(File::create(&partial)?));
         let mut h = tar::Header::new_gnu();
@@ -246,7 +246,7 @@ fn read_manifest_from<R: Read>(ar: &mut tar::Archive<R>) -> Result<Manifest> {
             return Ok(serde_json::from_str(&s)?);
         }
     }
-    bail!("không phải file .gonnhe (thiếu manifest.json)")
+    bail!("không phải file .razip (thiếu manifest.json)")
 }
 
 /// Chỉ chấp nhận đường dẫn tương đối "sạch" (không có .., không tuyệt đối).
@@ -294,7 +294,7 @@ pub fn unpack(file: &Path, to: &Path, tools: &Tools) -> Result<()> {
     let start = Instant::now();
     fs::create_dir_all(to)?;
     let work = tempfile::Builder::new()
-        .prefix(".gonnhe-tmp-")
+        .prefix(".razip-tmp-")
         .tempdir_in(to)?;
     let w = work.path();
     fs::create_dir_all(w.join("raw"))?;

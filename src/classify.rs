@@ -51,7 +51,7 @@ const OFFICE: &[&str] = &[
 const COMPRESSED: &[&str] = &[
     "zip", "rar", "7z", "gz", "tgz", "bz2", "xz", "zst", "lz4", "br", "jar", "apk", "aab", "ipa",
     "mp3", "m4a", "aac", "ogg", "opus", "wma", "webp", "avif", "heic", "heif", "jxl", "gif",
-    "gonnhe",
+    "razip",
 ];
 const TEXT: &[&str] = &[
     "txt",

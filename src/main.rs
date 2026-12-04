@@ -13,7 +13,7 @@ use tools::Tools;
 
 #[derive(Parser)]
 #[command(
-    name = "gonnhe",
+    name = "razip",
     version,
     about = "Bỏ file vào thư mục input/ -> tự phân loại, nén nhẹ nhất, rồi gửi đi nhanh"
 )]
@@ -27,7 +27,7 @@ struct PackArgs {
     /// Thư mục cần nén
     #[arg(short, long, default_value = "input")]
     input: PathBuf,
-    /// Nơi lưu file .gonnhe
+    /// Nơi lưu file .razip
     #[arg(short, long, default_value = "output")]
     output: PathBuf,
     /// Giữ nguyên 100% chất lượng ảnh/video/âm thanh (nhẹ ít hơn)
@@ -53,14 +53,14 @@ enum Cmd {
         #[arg(long, default_value_t = 3)]
         interval: u64,
     },
-    /// Giải nén file .gonnhe
+    /// Giải nén file .razip
     Unpack {
-        /// Bỏ trống = lấy file .gonnhe mới nhất trong output/
+        /// Bỏ trống = lấy file .razip mới nhất trong output/
         file: Option<PathBuf>,
         #[arg(short, long, default_value = "restored")]
         to: PathBuf,
     },
-    /// Xem trong file .gonnhe có gì
+    /// Xem trong file .razip có gì
     Info {
         /// Bỏ trống = file mới nhất trong output/
         file: Option<PathBuf>,
@@ -100,22 +100,22 @@ fn real_main() -> Result<()> {
     Ok(())
 }
 
-/// Không chỉ định file thì lấy file .gonnhe mới nhất trong output/
+/// Không chỉ định file thì lấy file .razip mới nhất trong output/
 fn pick(file: Option<PathBuf>) -> Result<PathBuf> {
     if let Some(f) = file {
         return Ok(f);
     }
     let newest = std::fs::read_dir("output")
-        .map_err(|_| anyhow::anyhow!("không thấy thư mục output/ — hãy chỉ rõ file .gonnhe"))?
+        .map_err(|_| anyhow::anyhow!("không thấy thư mục output/ — hãy chỉ rõ file .razip"))?
         .filter_map(|e| e.ok())
-        .filter(|e| e.path().extension().is_some_and(|x| x == "gonnhe"))
+        .filter(|e| e.path().extension().is_some_and(|x| x == "razip"))
         .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok());
     match newest {
         Some(e) => {
             println!("Dùng file mới nhất: {}", e.path().display());
             Ok(e.path())
         }
-        None => anyhow::bail!("output/ chưa có file .gonnhe nào — chạy `gonnhe pack` trước"),
+        None => anyhow::bail!("output/ chưa có file .razip nào — chạy `razip pack` trước"),
     }
 }
 

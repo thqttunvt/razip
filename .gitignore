@@ -4,5 +4,5 @@
 /output/*
 !/output/.gitkeep
 /restored
-*.gonnhe
-*.gonnhe.part
+*.razip
+*.razip.part

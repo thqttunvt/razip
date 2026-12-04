@@ -5,16 +5,16 @@
     {
       "type": "lldb",
       "request": "launch",
-      "name": "Debug: gonnhe pack",
-      "cargo": { "args": ["build", "--bin=gonnhe"] },
+      "name": "Debug: razip pack",
+      "cargo": { "args": ["build", "--bin=razip"] },
       "args": ["pack"],
       "cwd": "${workspaceFolder}"
     },
     {
       "type": "lldb",
       "request": "launch",
-      "name": "Debug: gonnhe unpack (gói mới nhất)",
-      "cargo": { "args": ["build", "--bin=gonnhe"] },
+      "name": "Debug: razip unpack (gói mới nhất)",
+      "cargo": { "args": ["build", "--bin=razip"] },
       "args": ["unpack"],
       "cwd": "${workspaceFolder}"
     }

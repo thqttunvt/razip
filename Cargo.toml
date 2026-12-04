@@ -1,5 +1,5 @@
 [package]
-name = "gonnhe"
+name = "razip"
 version = "0.1.0"
 edition = "2021"
 description = "Tự phân loại và nén thư mục (ảnh, video, code, tài liệu) xuống mức nhẹ nhất, rồi gửi đi nhanh"
