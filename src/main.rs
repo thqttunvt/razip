@@ -55,14 +55,21 @@ enum Cmd {
     },
     /// Giải nén file .gonnhe
     Unpack {
-        file: PathBuf,
+        /// Bỏ trống = lấy file .gonnhe mới nhất trong output/
+        file: Option<PathBuf>,
         #[arg(short, long, default_value = "restored")]
         to: PathBuf,
     },
     /// Xem trong file .gonnhe có gì
-    Info { file: PathBuf },
+    Info {
+        /// Bỏ trống = file mới nhất trong output/
+        file: Option<PathBuf>,
+    },
     /// Gửi file qua croc (người nhận gõ: croc <mã>)
-    Send { file: PathBuf },
+    Send {
+        /// Bỏ trống = file mới nhất trong output/
+        file: Option<PathBuf>,
+    },
     /// Xem máy đang có những công cụ nén nào
     Tools,
 }
@@ -85,12 +92,31 @@ fn real_main() -> Result<()> {
             }
         }
         Cmd::Watch { pack, interval } => watch(&pack, interval, &tools)?,
-        Cmd::Unpack { file, to } => archive::unpack(&file, &to, &tools)?,
-        Cmd::Info { file } => archive::info(&file)?,
-        Cmd::Send { file } => send(&file, &tools)?,
+        Cmd::Unpack { file, to } => archive::unpack(&pick(file)?, &to, &tools)?,
+        Cmd::Info { file } => archive::info(&pick(file)?)?,
+        Cmd::Send { file } => send(&pick(file)?, &tools)?,
         Cmd::Tools => tools.print(),
     }
     Ok(())
+}
+
+/// Không chỉ định file thì lấy file .gonnhe mới nhất trong output/
+fn pick(file: Option<PathBuf>) -> Result<PathBuf> {
+    if let Some(f) = file {
+        return Ok(f);
+    }
+    let newest = std::fs::read_dir("output")
+        .map_err(|_| anyhow::anyhow!("không thấy thư mục output/ — hãy chỉ rõ file .gonnhe"))?
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().is_some_and(|x| x == "gonnhe"))
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok());
+    match newest {
+        Some(e) => {
+            println!("Dùng file mới nhất: {}", e.path().display());
+            Ok(e.path())
+        }
+        None => anyhow::bail!("output/ chưa có file .gonnhe nào — chạy `gonnhe pack` trước"),
+    }
 }
 
 fn do_pack(a: &PackArgs, tools: &Tools) -> Result<PathBuf> {

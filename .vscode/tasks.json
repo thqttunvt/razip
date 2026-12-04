@@ -1,0 +1,71 @@
+{
+  // Mở bằng: Ctrl+Shift+P -> "Tasks: Run Task" -> chọn task
+  // Ctrl+Shift+B = build nhanh
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Build (release)",
+      "type": "shell",
+      "command": "cargo build --release",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "2. Kiểm tra công cụ (ffmpeg, qpdf, croc...)",
+      "type": "shell",
+      "command": "cargo run --release --quiet -- tools",
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Tạo dữ liệu thử vào input/",
+      "type": "shell",
+      "windows": { "command": "powershell -ExecutionPolicy Bypass -File scripts/tao_du_lieu_thu.ps1" },
+      "command": "bash scripts/tao_du_lieu_thu.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "4. Nén input/ (nhẹ nhất)",
+      "type": "shell",
+      "command": "cargo run --release --quiet -- pack",
+      "problemMatcher": []
+    },
+    {
+      "label": "4b. Nén input/ (giữ nguyên chất lượng)",
+      "type": "shell",
+      "command": "cargo run --release --quiet -- pack --lossless",
+      "problemMatcher": []
+    },
+    {
+      "label": "5. Xem gói mới nhất",
+      "type": "shell",
+      "command": "cargo run --release --quiet -- info",
+      "problemMatcher": []
+    },
+    {
+      "label": "6. Giải nén gói mới nhất -> restored/",
+      "type": "shell",
+      "command": "cargo run --release --quiet -- unpack",
+      "problemMatcher": []
+    },
+    {
+      "label": "7. Theo dõi input/ (tự nén khi bỏ file vào)",
+      "type": "shell",
+      "command": "cargo run --release --quiet -- watch",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "8. Gửi gói mới nhất qua croc",
+      "type": "shell",
+      "command": "cargo run --release --quiet -- send",
+      "problemMatcher": []
+    },
+    {
+      "label": "Chạy test",
+      "type": "shell",
+      "command": "cargo test --release",
+      "group": "test",
+      "problemMatcher": ["$rustc"]
+    }
+  ]
+}

@@ -21,7 +21,25 @@ ZIP/RAR nén mọi file theo cùng một cách. Với ảnh và video (vốn đ�
 
 File nào chuyển xong mà **không nhẹ hơn** thì tự giữ bản gốc.
 
-## Cài đặt
+## Bắt đầu nhanh trên Windows + VS Code
+
+1. **Cài Rust:** tải `rustup-init.exe` tại https://rustup.rs rồi chạy. Khi nó hỏi cài *Visual Studio C++ Build Tools*, chọn **có** (Rust cần bộ này để build trên Windows). Cài xong thì **khởi động lại máy** hoặc mở lại VS Code.
+2. **Cài ffmpeg:** mở PowerShell, gõ `winget install Gyan.FFmpeg`.
+3. **Mở VS Code:** File → Open Folder → chọn thư mục `gonnhe`. Khi VS Code gợi ý cài extension (rust-analyzer…), bấm **Install**.
+4. **Chạy:** `Ctrl+Shift+P` → gõ `Run Task` → chọn lần lượt:
+   - `1. Build (release)`: lần đầu mất vài phút để tải thư viện
+   - `2. Kiểm tra công cụ`: xem đã nhận ffmpeg chưa
+   - `3. Tạo dữ liệu thử vào input/`: tạo khoảng 200MB gồm video, ảnh, code, csv
+   - `4. Nén input/ (nhẹ nhất)`
+   - `5. Xem gói mới nhất`
+   - `6. Giải nén gói mới nhất -> restored/`: mở thư mục `restored/` để so với bản gốc
+5. Muốn nén file thật thì xoá `input/du_lieu_thu`, chép file của bạn vào `input/`, rồi chạy lại task 4.
+
+Chạy test tự động: `cargo test --release`
+
+**Chưa cài Rust mà vẫn muốn có file chạy?** Đẩy repo lên GitHub. GitHub Actions (`.github/workflows/build.yml`) sẽ tự build ra `gonnhe-windows-x64.exe`, bản macOS và bản Linux, nằm ở tab **Actions** → **Artifacts**.
+
+## Cài đặt (chi tiết)
 
 1. Cài Rust: https://rustup.rs
 2. Cài **ffmpeg** (bắt buộc nếu muốn nén ảnh/video):

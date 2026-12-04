@@ -1,0 +1,22 @@
+{
+  // Debug từng bước (F5). Cần extension CodeLLDB.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug: gonnhe pack",
+      "cargo": { "args": ["build", "--bin=gonnhe"] },
+      "args": ["pack"],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug: gonnhe unpack (gói mới nhất)",
+      "cargo": { "args": ["build", "--bin=gonnhe"] },
+      "args": ["unpack"],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

@@ -386,3 +386,73 @@ pub fn unpack(file: &Path, to: &Path, tools: &Tools) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Nén rồi giải nén: code/chữ phải giống hệt từng byte, docx phải mở lại được.
+    #[test]
+    fn nen_roi_giai_nen_giong_het() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let input = root.path().join("input");
+        fs::create_dir_all(input.join("thu_muc/con"))?;
+        fs::write(input.join("a.txt"), "xin chào ".repeat(10_000))?;
+        fs::write(
+            input.join("thu_muc/con/b.rs"),
+            "fn main() { println!(\"hi\"); }\n".repeat(500),
+        )?;
+        fs::write(
+            input.join("du_lieu.bin"),
+            (0..50_000u32)
+                .map(|i| (i * 7 % 251) as u8)
+                .collect::<Vec<_>>(),
+        )?;
+        {
+            use std::io::Write;
+            let mut z = zip::ZipWriter::new(File::create(input.join("tai_lieu.docx"))?);
+            z.start_file(
+                "word/document.xml",
+                zip::write::SimpleFileOptions::default(),
+            )?;
+            z.write_all("<w:p>nội dung</w:p>".repeat(2000).as_bytes())?;
+            z.finish()?;
+        }
+
+        let tools = Tools::default(); // không cần ffmpeg cho test này
+        let out = pack(
+            &input,
+            &root.path().join("output"),
+            &PackOpts {
+                lossless: true,
+                level: 3,
+            },
+            &tools,
+        )?;
+        assert!(fs::metadata(&out)?.len() < 200_000);
+
+        let restored = root.path().join("restored");
+        unpack(&out, &restored, &tools)?;
+        for f in ["a.txt", "thu_muc/con/b.rs", "du_lieu.bin"] {
+            assert_eq!(
+                fs::read(input.join(f))?,
+                fs::read(restored.join(f))?,
+                "{f} khác bản gốc"
+            );
+        }
+        let mut z = zip::ZipArchive::new(File::open(restored.join("tai_lieu.docx"))?)?;
+        let mut s = String::new();
+        z.by_name("word/document.xml")?.read_to_string(&mut s)?;
+        assert!(s.starts_with("<w:p>nội dung"));
+        Ok(())
+    }
+
+    #[test]
+    fn chan_duong_dan_nguy_hiem() {
+        assert!(safe_rel("../x").is_err());
+        assert!(safe_rel("/etc/passwd").is_err());
+        assert!(safe_rel("a/../../b").is_err());
+        assert!(safe_rel("").is_err());
+        assert!(safe_rel("a/b/c.txt").is_ok());
+    }
+}
