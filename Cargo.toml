@@ -1,0 +1,29 @@
+[package]
+name = "gonnhe"
+version = "0.1.0"
+edition = "2021"
+description = "Tự phân loại và nén thư mục (ảnh, video, code, tài liệu) xuống mức nhẹ nhất, rồi gửi đi nhanh"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp", "tiff"] }
+oxipng = { version = "9", default-features = false, features = ["parallel"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3"
+walkdir = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+zstd = { version = "0.13", features = ["zstdmt"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

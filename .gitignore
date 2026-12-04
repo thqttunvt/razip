@@ -1,0 +1,8 @@
+/target
+/input/*
+!/input/.gitkeep
+/output/*
+!/output/.gitkeep
+/restored
+*.gonnhe
+*.gonnhe.part
