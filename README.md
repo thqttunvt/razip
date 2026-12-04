@@ -1,109 +1,179 @@
-# razip
+<div align="center">
 
-Bỏ file vào thư mục `input/`, công cụ **tự phân loại** (ảnh, video, code, tài liệu…), **nén mỗi loại theo cách nhẹ nhất**, gom thành **một file `.razip`**, rồi có thể **gửi đi luôn** bằng [croc](https://github.com/schollz/croc).
+# 🗜️ razip
 
-Viết bằng Rust: quét file và nén nhiều luồng cùng lúc, build ra một file chạy duy nhất.
+**Bỏ cả thư mục vào là nén: tự nhận ra đâu là ảnh, video, âm thanh, code hay tài liệu, nén mỗi loại theo cách nhẹ nhất, rồi gửi đi ngay.**
 
-## Vì sao nhẹ hơn ZIP/RAR?
+![Rust](https://img.shields.io/badge/Rust-2021-orange?logo=rust)
+![Platform](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-ZIP/RAR nén mọi file theo cùng một cách. Với ảnh và video (vốn đã được nén) thì gần như không giảm được gì. razip chọn cách riêng cho từng loại:
+`181.9 MB → 18.9 MB` trong 33 giây · một file `.razip` duy nhất · gửi bằng một mã ngắn
 
-| Loại | Chế độ mặc định (nhẹ nhất) | Chế độ `--lossless` (giữ nguyên 100%) |
+</div>
+
+---
+
+## ✨ Vì sao không dùng ZIP/RAR?
+
+ZIP/RAR nén mọi file theo **cùng một cách**. Ảnh, video và nhạc vốn đã được nén sẵn, nên ZIP gần như không làm chúng nhỏ đi.
+
+**razip** xử lý **từng loại file theo cách hợp với nó**, rồi gom tất cả vào một file `.razip`:
+
+| Loại file | Mặc định (nhẹ nhất) | `--lossless` (giữ nguyên 100%) |
 |---|---|---|
-| Code, txt, csv, json… | Nén chung zstd mức 19 + long-range | như bên trái |
-| Ảnh JPG/PNG/BMP/TIFF | Chuyển sang **AVIF** (nhẹ hơn 5–8 lần, mắt thường khó thấy khác) | JPG → JPEG XL không mất dữ liệu (nếu có `cjxl`), PNG → oxipng |
-| PNG trong suốt | oxipng (không mất điểm ảnh nào) | oxipng |
-| Video | Mã hoá lại **AV1** (svt-av1) → H.265 → H.264, tuỳ máy có gì | giữ nguyên |
-| wav/flac | Opus 128 kbps | nén chung zstd |
-| docx/xlsx/pptx | Bung lớp zip bên trong rồi nén chung zstd (khi giải nén sẽ dựng lại file office bình thường) | như bên trái |
-| PDF | qpdf tối ưu (không mất dữ liệu) | như bên trái |
-| zip, rar, mp3, webp… | Để nguyên (nén thêm vô ích) | như bên trái |
+| 📝 Code, txt, csv, json… | zstd mức 19, nén chung tất cả | như bên trái |
+| 🖼️ Ảnh JPG / PNG / BMP / TIFF | **AVIF**, nhẹ hơn 5–8 lần | JPG → **JPEG XL** không mất dữ liệu · PNG → oxipng |
+| 🎬 Video | Mã hoá lại **AV1** (hoặc H.265 / H.264, tuỳ máy có bộ mã hoá nào) | giữ nguyên |
+| 🎵 WAV / FLAC | **Opus** 128 kbps | zstd |
+| 📄 DOCX / XLSX / PPTX | Bung lớp zip bên trong rồi nén chung | như bên trái |
+| 📕 PDF | Tối ưu bằng qpdf (không mất dữ liệu) | như bên trái |
+| 📦 zip, rar, mp3, webp… | Giữ nguyên, vì nén thêm cũng không nhỏ đi | như bên trái |
 
-File nào chuyển xong mà **không nhẹ hơn** thì tự giữ bản gốc.
+> File nào chuyển xong mà **không nhẹ hơn** thì razip tự giữ bản gốc.
 
-## Bắt đầu nhanh trên Windows + VS Code
+> [!NOTE]
+> Ở chế độ mặc định, ảnh, video và âm thanh được **nén có giảm chất lượng** (thường mắt và tai khó nhận ra), và khi giải nén chúng **đổi định dạng**: `.jpg` → `.avif`, `.wav` → `.opus`. Muốn nhận lại đúng từng byte như bản gốc thì dùng `--lossless`.
 
-1. **Cài Rust:** tải `rustup-init.exe` tại https://rustup.rs rồi chạy. Khi nó hỏi cài *Visual Studio C++ Build Tools*, chọn **có** (Rust cần bộ này để build trên Windows). Cài xong thì **khởi động lại máy** hoặc mở lại VS Code.
-2. **Cài ffmpeg:** mở PowerShell, gõ `winget install Gyan.FFmpeg`.
-3. **Mở VS Code:** File → Open Folder → chọn thư mục `razip`. Khi VS Code gợi ý cài extension (rust-analyzer…), bấm **Install**.
-4. **Chạy:** `Ctrl+Shift+P` → gõ `Run Task` → chọn lần lượt:
-   - `1. Build (release)`: lần đầu mất vài phút để tải thư viện
-   - `2. Kiểm tra công cụ`: xem đã nhận ffmpeg chưa
-   - `3. Tạo dữ liệu thử vào input/`: tạo khoảng 200MB gồm video, ảnh, code, csv
-   - `4. Nén input/ (nhẹ nhất)`
-   - `5. Xem gói mới nhất`
-   - `6. Giải nén gói mới nhất -> restored/`: mở thư mục `restored/` để so với bản gốc
-5. Muốn nén file thật thì xoá `input/du_lieu_thu`, chép file của bạn vào `input/`, rồi chạy lại task 4.
+## 📊 Kết quả thử
 
-Chạy test tự động: `cargo test --release`
+Thư mục thử gồm 15 file: 1 video 720p dài 20 giây, 1 file WAV, 5 ảnh, code và một file CSV 100.000 dòng. Máy chạy thử là laptop Windows 11.
 
-**Chưa cài Rust mà vẫn muốn có file chạy?** Đẩy repo lên GitHub. GitHub Actions (`.github/workflows/build.yml`) sẽ tự build ra `razip-windows-x64.exe`, bản macOS và bản Linux, nằm ở tab **Actions** → **Artifacts**.
+| | Trước | Sau | Thời gian |
+|---|---:|---:|---:|
+| **Mặc định** | 181.9 MB | **18.9 MB** (10.4%) | 32.6 s |
+| `--lossless` | 181.9 MB | 175.1 MB (96.3%) | 9.5 s |
 
-## Cài đặt (chi tiết)
+Chi tiết ở chế độ mặc định:
 
-1. Cài Rust: https://rustup.rs
-2. Cài **ffmpeg** (bắt buộc nếu muốn nén ảnh/video):
-   - Windows: `winget install Gyan.FFmpeg`
-   - macOS: `brew install ffmpeg`
-   - Ubuntu: `sudo apt install ffmpeg`
-3. Tuỳ chọn: `qpdf` (tối ưu PDF), `libjxl` (`cjxl`/`djxl`, nén JPG không mất dữ liệu), `croc` (gửi file).
-4. Build:
-   ```bash
-   cargo build --release
-   # file chạy: target/release/razip  (Windows: target\release\razip.exe)
-   ```
-5. Xem máy có những công cụ nào: `razip tools`
-
-## Dùng
-
-```bash
-# Bỏ file/thư mục vào input/, rồi:
-razip pack                 # nén -> output/input-<ngày-giờ>.razip
-razip pack --lossless      # giữ nguyên chất lượng ảnh/video
-razip pack --send          # nén xong gửi luôn qua croc
-
-razip watch                # tự động: cứ bỏ file vào input/ là tự nén
-razip watch --send         # tự nén + tự gửi
-
-razip info  output/xxx.razip          # xem trong gói có gì
-razip unpack output/xxx.razip -t ra/  # giải nén
-razip send  output/xxx.razip          # gửi; người nhận gõ: croc <mã>
+```text
+[âm thanh] thu_am.wav          2.6 MB  ->  609.3 KB  (Opus)
+[ảnh     ] chup_man_hinh.png 747.2 KB  ->   43.6 KB  (AVIF)
+[ảnh     ] hinh_3.jpg          1.0 MB  ->  188.0 KB  (AVIF)
+[video   ] clip.mp4          171.5 MB  ->   17.1 MB  (video mã hoá lại)
 ```
 
-Thư mục khác: `razip pack -i D:\du_an -o D:\goi`
+> [!TIP]
+> Video thử là video tổng hợp có bitrate rất cao, nên giảm rất mạnh. **Video quay bằng điện thoại thường chỉ giảm khoảng 30–70%.**
 
-Người nhận cũng cần `razip` để giải nén. Họ chỉ cần `djxl` nếu gói được nén ở chế độ `--lossless` và có ảnh JPG.
+## 🚀 Cài đặt
 
-## Kết quả thử
+### Windows
 
-Thư mục thử có 43 file: 1 video 20 giây 720p, ảnh, code, csv, docx, pdf, wav.
+```powershell
+# 1. Rust + bộ build C++ (Rust cần bộ này trên Windows)
+winget install Rustlang.Rustup
+winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 
-| Chế độ | Trước | Sau | Thời gian |
-|---|---|---|---|
-| mặc định | 217 MB | **9.5 MB** | ~50 giây (gần hết là mã hoá video) |
-| `--lossless` | 217 MB | 207 MB | ~16 giây |
+# 2. Công cụ nén (cần ffmpeg để nén ảnh, video, âm thanh)
+winget install Gyan.FFmpeg
+winget install libjxl.libjxl   # JPG -> JPEG XL khi dùng --lossless
+winget install QPDF.QPDF       # tối ưu PDF (nhớ thêm C:\Program Files\qpdf <phiên bản>\bin vào PATH)
+winget install schollz.croc    # gửi file
 
-Lưu ý: video thử là video tổng hợp, bitrate rất cao nên giảm cực mạnh. **Video quay điện thoại thực tế thường chỉ giảm 30–70%.** Nếu video đã được nén sẵn kỹ, ở chế độ `--lossless` nó gần như không nhỏ đi. Không công cụ nào nén thêm được loại dữ liệu này mà vẫn giữ nguyên chất lượng.
+# 3. Build
+git clone https://github.com/thqttunvt/razip.git
+cd razip
+cargo build --release          # -> target\release\razip.exe
+```
 
-## Cấu trúc file `.razip`
+### macOS / Linux
 
-Một file tar (không nén) gồm:
-- `manifest.json`: danh sách file, cách nén, mã SHA-256 của bản gốc
-- `solid.tar.zst`: code, chữ, tài liệu nén chung (càng nhiều file giống nhau càng nhẹ)
-- `raw/000123`: ảnh, video, file đã nén sẵn
+```bash
+# Rust: https://rustup.rs
+brew install ffmpeg jpeg-xl qpdf croc          # macOS
+sudo apt install ffmpeg libjxl-tools qpdf      # Ubuntu (croc: curl https://getcroc.schollz.com | bash)
 
-Khi giải nén, các file giữ nguyên byte (và JPG nén JPEG XL) được kiểm tra lại SHA-256. Đường dẫn lạ (`../`, đường dẫn tuyệt đối) bị từ chối, nên không thể ghi đè file ngoài thư mục đích.
+git clone https://github.com/thqttunvt/razip.git && cd razip
+cargo build --release                          # -> target/release/razip
+```
 
-## Chỉnh chất lượng
+Kiểm tra máy đã có những công cụ nào:
 
-Các thông số nằm trong `src/process.rs`:
-- Video: `-crf 35` (AV1). Số nhỏ hơn = đẹp hơn nhưng nặng hơn; 28–32 là đẹp, 35–40 là nhẹ.
-- Ảnh AVIF: `-crf 30`. Thấp hơn = đẹp hơn.
-- Âm thanh: `-b:a 128k`.
+```text
+$ razip tools
+Công cụ phát hiện được:
+  ffmpeg        : có
+  mã hoá video  : libsvtav1
+  ảnh AVIF      : có
+  âm thanh Opus : có
+  cjxl / djxl   : có / có  (nén JPG không mất dữ liệu)
+  qpdf          : có  (tối ưu PDF)
+  croc          : có  (gửi file)
+```
 
-## Ý tưởng làm tiếp
+Thiếu công cụ nào thì razip vẫn chạy bình thường. Loại file cần công cụ đó sẽ được giữ nguyên hoặc chỉ nén bằng zstd.
 
-- Chỉ gửi phần thay đổi so với lần gửi trước (so mã hash từng file), lợi nhất khi gửi đi gửi lại.
-- Gửi trong mạng LAN không qua relay (giao thức LocalSend).
-- Giao diện kéo thả (Tauri).
-- Thêm tuỳ chọn `--quality` thay vì sửa code.
+## 🧰 Cách dùng
+
+```bash
+# Bỏ file / thư mục vào input/, rồi:
+razip pack                    # nén -> output/input-<ngày-giờ>.razip
+razip pack --lossless         # giữ nguyên chất lượng ảnh, video, âm thanh
+razip pack --send             # nén xong gửi luôn qua croc
+razip pack -i D:\du_an -o D:\goi   # dùng thư mục khác
+
+razip watch                   # tự động: cứ bỏ file vào input/ là tự nén
+razip watch --send            # tự nén + tự gửi
+
+razip info                    # xem gói mới nhất có gì
+razip unpack                  # giải nén gói mới nhất -> restored/
+razip unpack goi.razip -t ra/ # giải nén một gói cụ thể
+razip send                    # gửi gói mới nhất
+```
+
+**Gửi và nhận:** lệnh `razip send` in ra một mã, ví dụ `tux-ruby-drone`. Người nhận gõ `croc tux-ruby-drone` là tải được file về, rồi chạy `razip unpack` để giải nén.
+
+> Người nhận cũng cần `razip` để giải nén. Nếu gói được nén bằng `--lossless` và có ảnh JPG thì họ cần thêm `djxl`.
+
+### Dùng trong VS Code
+
+Mở thư mục dự án, nhấn `Ctrl+Shift+P` → **Run Task**. Các task được đánh số theo thứ tự nên chạy:
+
+| Task | Làm gì |
+|---|---|
+| `1. Build (release)` | Build file chạy (lần đầu mất vài phút) |
+| `2. Kiểm tra công cụ` | Xem máy đã có ffmpeg, qpdf, croc… chưa |
+| `3. Tạo dữ liệu thử vào input/` | Tạo khoảng 170 MB video, ảnh, code, csv (cần ffmpeg) |
+| `4. Nén input/ (nhẹ nhất)` / `4b. … (giữ nguyên chất lượng)` | Nén |
+| `5. Xem gói mới nhất` | `razip info` |
+| `6. Giải nén gói mới nhất -> restored/` | Mở `restored/` để so với bản gốc |
+| `7. Theo dõi input/` | `razip watch` |
+| `8. Gửi gói mới nhất qua croc` | `razip send` |
+
+## 🔒 An toàn dữ liệu
+
+- File `.razip` là một file tar gồm `manifest.json` (danh sách file, cách nén, SHA-256 của bản gốc), `solid.tar.zst` (code và tài liệu nén chung) và `raw/` (ảnh, video, file đã nén sẵn).
+- Khi giải nén, razip **kiểm tra lại SHA-256** của mọi file được khôi phục đúng từng byte.
+- Đường dẫn lạ (`../`, đường dẫn tuyệt đối) bị từ chối, nên một gói `.razip` không thể ghi file ra ngoài thư mục giải nén.
+- Gói `.razip` được ghi ra dưới tên `.part` trước, ghi xong mới đổi tên, nên nếu bị ngắt giữa chừng thì không để lại gói hỏng.
+
+## 🎛️ Chỉnh chất lượng
+
+Các thông số nằm trong [`src/process.rs`](src/process.rs):
+
+| Thông số | Mặc định | Ghi chú |
+|---|---|---|
+| Video AV1 `-crf` | `35` | Thấp hơn thì đẹp hơn nhưng nặng hơn: 28–32 đẹp, 35–40 nhẹ |
+| Ảnh AVIF `-crf` | `30` | Thấp hơn thì đẹp hơn |
+| Âm thanh `-b:a` | `128k` | |
+| Mức zstd | `19` | Đổi bằng `--level 1..22` |
+
+## 🗺️ Dự định
+
+- [ ] Tuỳ chọn `--quality` để khỏi phải sửa code
+- [ ] Chỉ gửi phần thay đổi so với lần gửi trước
+- [ ] Gửi trong mạng LAN không qua relay
+- [ ] Giao diện kéo thả (Tauri)
+
+## 🧪 Phát triển
+
+```bash
+cargo test --release
+```
+
+---
+
+<div align="center">
+Viết bằng 🦀 Rust · MIT License
+</div>
